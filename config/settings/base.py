@@ -122,6 +122,21 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# E-mail — usado pelo fluxo "esqueci minha senha" (link de redefinição).
+# Tudo vem do ambiente. Em produção, apontar para um SMTP (ex.: Gmail com senha de app).
+# Em desenvolvimento, o dev.py sobrescreve para imprimir no console.
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+# Remetente dos e-mails. No Gmail, precisa ser o próprio endereço autenticado.
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Bahia Car <nao-responder@bahiacar.com>")
+# O link de redefinição vale por 3 horas (padrão do Django são 3 dias).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 3
+
+
 # Sessão longa no celular: o dono não precisa logar todo dia (90 dias).
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 90
 # Não regrava a sessão no banco a cada clique (90 dias já é tempo de sobra).
