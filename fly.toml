@@ -1,0 +1,40 @@
+# fly.toml — Sistema Bahia Car no Fly.io.
+#
+# Por quê: tirar o app do Render (Oregon/EUA) e pôr no Brasil, na região "gru"
+# (São Paulo), perto do banco Neon (que já está em sa-east-1) E do usuário (Bahia).
+# Assim some a travessia EUA↔Brasil que deixava cada página lenta. Always-on:
+# sem cold start. Custo ~US$4/mês (512MB) — menos que os US$7 do Render.
+#
+# O deploy em si (criar a conta Fly, setar segredos, `fly deploy`) está no FLY.md.
+
+app = "bahia-car"
+primary_region = "gru"   # São Paulo, Brasil
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # A porta que o gunicorn escuta (start.sh usa ${PORT}). Casa com internal_port.
+  PORT = "8000"
+  # DJANGO_SETTINGS_MODULE já vem do Dockerfile (config.settings.prod).
+  # Segredos (DATABASE_URL, SECRET_KEY, chaves do R2, ALLOWED_HOSTS, CSRF, ADMIN_URL,
+  # EMAIL_*) entram por `fly secrets set` — NUNCA neste arquivo. Ver FLY.md.
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # Always-on: a máquina não desliga, então NÃO há cold start do app.
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 50
+    soft_limit = 40
+
+[[vm]]
+  size = "shared-cpu-1x"
+  # 512MB iguala o Render atual. O WeasyPrint (geração de PDF) é pesado de memória;
+  # 256MB é ~US$1 mais barato mas pode estourar ao gerar contrato. Comece com 512.
+  memory = "512mb"
